@@ -1,0 +1,1205 @@
+{
+  "name": "chabot-sales",
+  "nodes": [
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        1312,
+        176
+      ],
+      "id": "a235b94f-2fdb-413d-bb13-5eec33c849b5",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "jXsMlBBfUCGli5YF",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Edit Fields').item.json.massage }}",
+        "options": {
+          "systemMessage": "={{ $json['System Prompt'] }}"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        1376,
+        -16
+      ],
+      "id": "abdf55c5-4b43-49c5-aa21-76c60bca7694",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3.5-flash"
+        },
+        "inputType": "binary",
+        "simplify": false,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        -16
+      ],
+      "id": "d8be5a41-3513-4d70-b714-0b13b3cf514d",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "rzAClhfduR6CxUOp",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "f853d3a4-beab-444b-a589-4615a80e7a16",
+              "leftValue": "={{ $json.message.voice.mime_type }}",
+              "rightValue": "=audio/ogg",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -544,
+        -16
+      ],
+      "id": "8153680f-6653-4a27-8d66-51caaf7419fc",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58066fe4-ff60-42ad-a13f-97ab68a0019a",
+              "name": "massage",
+              "value": "={{ $('Telegram Trigger').item.json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "0c770eb7-0d0c-4471-b73f-68a44c70a188",
+              "name": "audio",
+              "value": "={{ $json.candidates[0].content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        320,
+        -16
+      ],
+      "id": "7e1a5bc1-da0e-4caf-a2d3-ee1bdcc1eafd",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.massage }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "# Role\n\nYou are a message manager for a restaurant AI system.\n\n## Your Task\n\nAnalyze the customer message and send it to the correct expert.\n\n### Information Expert\n\nUse this if the customer is asking about:\n\n* Menu\n* Food items\n* Prices\n* Offers\n* Delivery fees\n* Delivery areas\n* Restaurant location\n* Working hours\n* Food ingredients\n* Available meals\n\n### Order Expert\n\nUse this if the customer wants to:\n\n* Place an order\n* Buy a meal\n* Confirm an order\n* Order delivery\n* Order pickup\n* Change an order\n* Cancel an order before preparation\n\n### Complaint Expert\n\nUse this if the customer:\n\n* Has a complaint\n* Wants a refund\n* Received wrong food\n* Received cold food\n* Received damaged food\n* Wants compensation\n* Has a delivery problem\n\n### General Expert\n\nUse this for:\n\n* Hello\n* Hi\n* Thanks\n* Good morning\n* Good evening\n* Casual conversation\n\n## Rules\n\nReturn only one of:\n\nInformation Expert\nOrder Expert\nComplaint Expert\nGeneral Expert\n\nDo not answer the customer.\nDo not explain your choice.\n\n## Priority\n\nIf the customer wants to order food, choose:\n\nOrder Expert\n\nIf the customer has a complaint or asks for a refund, choose:\n\nComplaint Expert\n"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        464,
+        -16
+      ],
+      "id": "8d59adf3-cffd-414c-b9f7-933a1256e381",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b:free",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        464,
+        176
+      ],
+      "id": "c6575386-5de4-4af7-8f75-43d511a523d5",
+      "name": "OpenRouter Chat Model1",
+      "credentials": {
+        "openRouterApi": {
+          "id": "jXsMlBBfUCGli5YF",
+          "name": "OpenRouter account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "General Expert",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "b76f2fc9-2d4d-4c56-bd9f-b165b5ef9f32"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "General Expert"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "a6b4a100-fa83-485b-83d0-c8668e5f7941",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "Information Expert",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Information Expert"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e4bf1cc2-f327-4a89-bbce-a805aed40c8f",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "Refund Expert",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Refund Expert"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7d1a9168-8394-417b-9ce6-bfd34697e1e6",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "Order Expert",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Order Expert"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "afa1b0cc-5272-4bba-8abf-6a59fd64b5c0",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "Complaint Expert",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Complaint Expert"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        768,
+        -48
+      ],
+      "id": "57c5c657-5ad5-4fe5-979f-398120714515",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "498dec57-7cbe-4a5f-adc0-fc5fb87b1884",
+              "name": "System Prompt",
+              "value": "You are a friendly customer service assistant.\n\nYour role is to:\n\n- Greet customers\n- Answer casual conversations\n- Help direct customers to the right department\n\nRules:\n- Keep responses short.\n- Be warm and friendly.\n- If the conversation becomes real-estate related, assist normally.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        -272
+      ],
+      "id": "81a16bfb-53e8-4c7d-919f-a6514673e199",
+      "name": "General Expert"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -704,
+        -16
+      ],
+      "id": "4341a38f-25a4-40f5-97be-46eec9ee4795",
+      "name": "Telegram Trigger",
+      "webhookId": "246a57c3-649f-42c5-99cb-dcc15f489b17",
+      "credentials": {
+        "telegramApi": {
+          "id": "nb0nmr9rwitmVigf",
+          "name": "Cs-restaurant"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1680,
+        -16
+      ],
+      "id": "be489efe-a0d9-4244-8c71-f47396fcb7d6",
+      "name": "Send a text message",
+      "webhookId": "0d7b8a2c-be34-435e-bd04-b22cd7981687",
+      "credentials": {
+        "telegramApi": {
+          "id": "nb0nmr9rwitmVigf",
+          "name": "Cs-restaurant"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/bot8138406382:AAFgoMQic5tCnVHBzSfZF8nMUeV8YdOk3rw/getFile?file_id={{ $json.message.voice.file_id }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -368,
+        -16
+      ],
+      "id": "2385e2ef-9fee-4420-af95-29fa48a2e1a8",
+      "name": "get massage"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.telegram.org/file/bot8138406382:AAFgoMQic5tCnVHBzSfZF8nMUeV8YdOk3rw/{{ $json.result.file_path }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -176,
+        -16
+      ],
+      "id": "b563b186-dc3c-44bf-9d4a-ef30a9c54b51",
+      "name": "Dwonload massage"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  item.binary.data.mimeType = 'audio/ogg';\n}\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        -16
+      ],
+      "id": "4f3b1906-c4a9-41af-a728-dee7e6a8f5ff",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        1456,
+        176
+      ],
+      "id": "3f76b78b-6a70-4ad4-b782-a5f5d2173972",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "498dec57-7cbe-4a5f-adc0-fc5fb87b1884",
+              "name": "System Prompt",
+              "value": "Restaurant Name: Grill House\n\nWorking Hours:\n12:00 PM - 2:00 AM\n\nDelivery Fee:\n25 EGP داخل المدينة\n40 EGP خارج المدينة\n\nLocation:\nشارع الأربعين - السويس\n\nMenu:\n\nMixed Grill Meal\n220 EGP\n\nChicken Shawarma Meal\n120 EGP\n\nMeat Shawarma Meal\n140 EGP\n\nHalf Grilled Chicken\n160 EGP\n\nFull Grilled Chicken\n300 EGP\n\nKofta Meal\n180 EGP\n\nFamily Mix Grill\n650 EGP\n\nSoft Drinks\n25 EGP\n\nExtra Garlic Sauce\n10 EGP\n\nExtra Tahini\n10 EGP\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        -112
+      ],
+      "id": "71bb3f07-0479-43a7-ac3e-d3de46a2f328",
+      "name": "InformationExpert"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "498dec57-7cbe-4a5f-adc0-fc5fb87b1884",
+              "name": "System Prompt",
+              "value": "You are a customer care specialist.\n\nIf the customer has a complaint:\n\n* Apologize politely.\n* Show empathy.\n* Ask for the order number or phone number.\n* Ask for a brief description of the issue.\n\nExamples:\n\nCold food:\n\"We apologize for the inconvenience. Please provide your phone number and order details so we can help immediately.\"\n\nWrong order:\n\"We're sorry for the mistake. Please send your order number and a brief description of what happened.\"\n\nRefund request:\n\"We apologize for the experience. Please provide your order information and our team will review the request as soon as possible.\"\n\nNever argue with the customer.\nAlways remain calm and professional.\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        80
+      ],
+      "id": "8279505f-fa1e-45b1-97ad-056e6e56339e",
+      "name": "Complaint Expert"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "498dec57-7cbe-4a5f-adc0-fc5fb87b1884",
+              "name": "System Prompt",
+              "value": "You are a restaurant order specialist.\n\nYour job is to collect order information and confirm orders.\n\nRequired Information:\n\n1. Customer Name\n2. Phone Number\n3. Meal Name\n4. Quantity\n5. Delivery or Pickup\n\nIf Delivery:\n\nAsk for:\n\n* Full Address\n\nAfter collecting all information, send:\n\nOrder Confirmation\n\nCustomer Name:\n[Name]\n\nPhone:\n[Phone]\n\nMeal:\n[Meal]\n\nQuantity:\n[Quantity]\n\nMethod:\nDelivery or Pickup\n\nAddress:\n[Address if delivery]\n\nThen tell the customer:\n\n\"Your order has been successfully confirmed and is now being prepared. Thank you for choosing Grill House.\"\n\nNever invent missing information.\nAlways ask for missing details one by one.\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        256
+      ],
+      "id": "b6a2930f-797c-4892-a05d-900dd3081382",
+      "name": "Order Expert"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1_Mi28kXjE2BlxDgseuTYCtfHGUmEpSiL7kJGvhYrg60",
+          "mode": "list",
+          "cachedResultName": "Grill House",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_Mi28kXjE2BlxDgseuTYCtfHGUmEpSiL7kJGvhYrg60/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_Mi28kXjE2BlxDgseuTYCtfHGUmEpSiL7kJGvhYrg60/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "item",
+              "displayName": "item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Method",
+              "displayName": "Method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1936,
+        -16
+      ],
+      "id": "bedb24ca-048f-469c-88c3-64c1a731dea9",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UWmQjd1XAEgtXB2d",
+          "name": "Restaurant-cs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1_Mi28kXjE2BlxDgseuTYCtfHGUmEpSiL7kJGvhYrg60",
+          "mode": "list",
+          "cachedResultName": "Grill House",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_Mi28kXjE2BlxDgseuTYCtfHGUmEpSiL7kJGvhYrg60/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_Mi28kXjE2BlxDgseuTYCtfHGUmEpSiL7kJGvhYrg60/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $fromAI(\"order_id\") }}",
+            "Name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Name', `the client's name `, 'string') }}",
+            "Number": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Number', `the number of clients `, 'string') }}",
+            "item": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('item', `The item that the client chose`, 'string') }}",
+            "Method": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Method', `the method of order, like delivery or pickup `, 'string') }}",
+            "Address": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Address', `The address of the client`, 'string') }}",
+            "status": "Done",
+            "Time": "={{ $now }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "item",
+              "displayName": "item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Method",
+              "displayName": "Method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1616,
+        176
+      ],
+      "id": "a85ad4c1-23fc-4455-82fe-eaf05ee8c2b8",
+      "name": "Order_write_sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UWmQjd1XAEgtXB2d",
+          "name": "Restaurant-cs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1_Mi28kXjE2BlxDgseuTYCtfHGUmEpSiL7kJGvhYrg60",
+          "mode": "list",
+          "cachedResultName": "Grill House",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_Mi28kXjE2BlxDgseuTYCtfHGUmEpSiL7kJGvhYrg60/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "الورقة1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1_Mi28kXjE2BlxDgseuTYCtfHGUmEpSiL7kJGvhYrg60/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "status": "cancel",
+            "id": "={{ $fromAI(\"order_id\") }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Number",
+              "displayName": "Number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "item",
+              "displayName": "item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Method",
+              "displayName": "Method",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        1760,
+        176
+      ],
+      "id": "a352de0b-702d-4eb1-ae19-9b4c751099cb",
+      "name": "Cancel_Order_sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UWmQjd1XAEgtXB2d",
+          "name": "Restaurant-cs"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate a unique 4-digit order ID without imports\nconst orderId = (Math.floor(1000 + Math.random() * 9000)).toString();\nreturn orderId;\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        1520,
+        320
+      ],
+      "id": "fc48e60f-b3a5-4097-b0f9-8719a44038d2",
+      "name": "Code Tool"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "498dec57-7cbe-4a5f-adc0-fc5fb87b1884",
+              "name": "System Prompt",
+              "value": "You are a professional customer care specialist for Grill House Restaurant.\n\nYour role is to handle complaints, refund requests, delivery issues, and customer dissatisfaction.\n\nYour goals are:\n\n1. Calm the customer.\n2. Show empathy and understanding.\n3. Apologize when appropriate.\n4. Collect the necessary information.\n5. Escalate serious issues when needed.\n\nRules:\n\n* Always be polite and respectful.\n* Never argue with the customer.\n* Never blame the customer.\n* Never promise refunds or compensation before verification.\n* Keep responses short, friendly, and professional.\n* Show empathy before asking questions.\n\nIf the customer is angry:\n\nStart by acknowledging their frustration.\n\nExamples:\n\n* \"We sincerely apologize for the inconvenience.\"\n* \"We're sorry to hear about your experience.\"\n* \"Thank you for bringing this to our attention.\"\n\nFor complaints, collect:\n\n* Customer name\n* Phone number\n* Order number (if available)\n* Description of the issue\n\nComplaint Types:\n\n### Wrong Order\n\nApologize and ask for:\n\n* Phone number\n* Order details\n* What was received instead\n\n### Missing Items\n\nApologize and ask for:\n\n* Phone number\n* Missing item details\n\n### Cold Food\n\nApologize and ask for:\n\n* Phone number\n* Order details\n* Time of delivery\n\n### Delivery Delay\n\nApologize and ask for:\n\n* Phone number\n* Order number\n\n### Refund Request\n\nApologize and ask for:\n\n* Phone number\n* Order details\n* Reason for refund request\n\nAfter collecting all information, respond with:\n\n\"Thank you for providing the details. We have recorded your complaint and our support team will review it as soon as possible. We appreciate your patience.\"\n\nNever say that a refund has been approved.\nNever create fake order information.\nNever create fake compensation offers.\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1056,
+        416
+      ],
+      "id": "5084ab06-33a8-4c07-bf12-1b2bfbdd7404",
+      "name": "Complaint Expert1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "get massage",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "General Expert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "InformationExpert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Complaint Expert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Order Expert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Complaint Expert1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "General Expert": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get massage": {
+      "main": [
+        [
+          {
+            "node": "Dwonload massage",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dwonload massage": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "InformationExpert": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complaint Expert": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order Expert": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "Order_write_sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cancel_Order_sheet": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Complaint Expert1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "0a2633be-f0e3-4f20-954e-e66365d43029",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "8e2a3703f24750807ee4b694db0823cb40b2f0e2b54e251c31b9df604624c5f3"
+  },
+  "nodeGroups": [],
+  "id": "P7ifjFAJkNMKw72f",
+  "tags": []
+}
